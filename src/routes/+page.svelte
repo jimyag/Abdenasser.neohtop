@@ -4,6 +4,8 @@
   import SettingsWindow from "$lib/components/SettingsWindow.svelte";
   import AppInfo from "$lib/components/AppInfo.svelte";
   import { emit } from "@tauri-apps/api/event";
+  import { platform } from "@tauri-apps/plugin-os";
+  import { isTauri } from "@tauri-apps/api/core";
   import { get } from "svelte/store";
   import { settingsStatus } from "$lib/stores/settings";
   import {
@@ -30,7 +32,10 @@
     KillProcessModal,
   } from "$lib/components/index";
   import { themeStore, settingsStore, processStore } from "$lib/stores/index";
-  import { column_definitions } from "$lib/definitions/columns";
+  import {
+    column_definitions,
+    processNetworkColumns,
+  } from "$lib/definitions/columns";
   import type { Process } from "$lib/types";
   import {
     buildProcessTree,
@@ -63,6 +68,7 @@
       : null;
   const companion = view === "companion";
   const auxiliary = companion || view === "settings" || view === "about";
+  const isMac = isTauri() && platform() === "macos";
   let mounted = false;
   let disposed = false;
   const listeners: UnlistenFn[] = [];
@@ -95,18 +101,30 @@
     status: { values: [], enabled: false },
   };
 
-  $: columns = column_definitions.map((col) => ({
-    ...col,
-    visible:
-      col.required ||
-      ($settingsStore.appearance.columnVisibility[col.id] ?? col.visible),
-  }));
+  $: columns = column_definitions
+    .filter(
+      ({ id }) =>
+        isMac || processNetworkColumns.every((column) => column !== id),
+    )
+    .map((col) => ({
+      ...col,
+      visible:
+        col.required ||
+        ($settingsStore.appearance.columnVisibility[col.id] ?? col.visible),
+    }));
   $: itemsPerPage = $settingsStore.behavior.itemsPerPage;
   $: refreshRate = $settingsStore.behavior.refreshRate;
   $: processStore.setGpuDetails(
     (!!$settingsStore.appearance.columnVisibility.gpu_usage ||
       filters.gpu.enabled) &&
       !auxiliary,
+  );
+  $: processStore.setNetworkDetails(
+    isMac &&
+      !auxiliary &&
+      processNetworkColumns.some(
+        (id) => $settingsStore.appearance.columnVisibility[id],
+      ),
   );
   $: processView = $settingsStore.behavior.processView ?? "flat";
   $: searchActive =

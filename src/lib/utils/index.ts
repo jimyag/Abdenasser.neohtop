@@ -258,6 +258,14 @@ export function sortProcesses(
     const aValue = a[sortConfig.field];
     const bValue = b[sortConfig.field];
 
+    if (
+      sortConfig.field === "network_receive_rate" ||
+      sortConfig.field === "network_send_rate"
+    ) {
+      if (aValue == null) return bValue == null ? 0 : 1;
+      if (bValue == null) return -1;
+    }
+
     // Special handling for disk_usage which is an array [read_bytes, written_bytes]
     if (sortConfig.field === "disk_usage") {
       const aRead = (aValue as [number, number])[0];

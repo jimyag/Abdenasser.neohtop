@@ -8,7 +8,11 @@ mod gpu_process_monitor;
 mod port_monitor;
 pub use port_monitor::collect_ports_by_pid;
 mod process_monitor;
+#[cfg(target_os = "macos")]
+mod process_network;
 pub use gpu_process_monitor::GpuProcessMonitor;
+#[cfg(target_os = "macos")]
+pub use process_network::ProcessNetwork;
 mod system_monitor;
 mod types;
 

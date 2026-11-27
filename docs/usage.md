@@ -25,6 +25,8 @@ Use each card’s arrow to open a detailed sheet. CPU, memory, GPU and network h
 
 GPU support is driver dependent: macOS IORegistry statistics; Linux AMD sysfs and NVIDIA NVML; Windows NVIDIA NVML with DXGI inventory for other adapters. Missing counters never imply idle hardware. The optional **GPU %** process column and filter use Linux DRM engine accounting. They need two samples and may exceed 100% across engines; unsupported or unreadable clients remain unavailable.
 
+On macOS, select **Download** or **Upload** in **View** to see bytes per second for each process. Select either column heading to sort. The first reading takes a few seconds, and processes without a reading show a dash. Hiding both columns or pausing the monitor stops per-process network collection.
+
 ## Menu-bar companion
 
 Open the ghost icon in the menu bar/system tray or the app-bar overview button for CPU, RAM, GPU, network, free storage and the five busiest processes. Select a process to open its inspector in the main app. The companion and main window share a sample, interval, theme and pause state. The companion stops polling while hidden.

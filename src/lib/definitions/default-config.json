@@ -16,7 +16,9 @@
       "session_id": false,
       "start_time": false,
       "run_time": true,
-      "gpu_usage": false
+      "gpu_usage": false,
+      "network_receive_rate": false,
+      "network_send_rate": false
     }
   },
   "behavior": {

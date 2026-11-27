@@ -14,12 +14,22 @@ pub async fn get_processes(
     app: tauri::AppHandle,
     include_gpu: Option<bool>,
     include_ports: Option<bool>,
+    include_network: Option<bool>,
 ) -> Result<crate::sampling::Snapshot, String> {
     tauri::async_runtime::spawn_blocking(move || {
         use tauri::Manager;
         let state = app.state::<AppState>();
+        #[cfg(target_os = "macos")]
+        let network_enabled = include_network.unwrap_or(false)
+            && app.get_webview_window("main").is_some_and(|window| {
+                window.is_visible().unwrap_or(false) && !window.is_minimized().unwrap_or(false)
+            });
+        #[cfg(not(target_os = "macos"))]
+        let _ = include_network;
         let mut hub = state.hub.lock().map_err(|e| e.to_string())?;
         hub.process_gpu = include_gpu.unwrap_or(false);
+        #[cfg(target_os = "macos")]
+        hub.set_process_network(network_enabled);
         let mut snapshot = hub.read(&state)?;
         drop(hub);
         if include_ports.unwrap_or(false) {

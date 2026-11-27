@@ -69,10 +69,12 @@ function createProcessStore() {
 
   let inFlight: Promise<void> | null = null;
   let gpuDetails = false;
+  let networkDetails = false;
   const readProcesses = async () => {
     try {
       const result = await invoke<MonitorSnapshot>("get_processes", {
         includeGpu: gpuDetails,
+        includeNetwork: networkDetails,
         includePorts: searchHasPortQuery(get({ subscribe }).searchTerm),
       });
       update((state) => ({
@@ -249,6 +251,9 @@ function createProcessStore() {
     subscribe,
     setGpuDetails(value: boolean) {
       gpuDetails = value;
+    },
+    setNetworkDetails(value: boolean) {
+      networkDetails = value;
     },
     set,
     update,

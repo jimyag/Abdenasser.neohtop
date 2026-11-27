@@ -113,6 +113,8 @@ pub struct Hub {
     pub frame: Option<Arc<Frame>>,
     pub process_gpu: bool,
     gpu_process_monitor: crate::monitoring::GpuProcessMonitor,
+    #[cfg(target_os = "macos")]
+    process_network: Option<crate::monitoring::ProcessNetwork>,
     history: VecDeque<Sample>,
     pub interval: u64,
     pub paused: bool,
@@ -126,6 +128,8 @@ impl Default for Hub {
             frame: None,
             process_gpu: false,
             gpu_process_monitor: crate::monitoring::GpuProcessMonitor::new(),
+            #[cfg(target_os = "macos")]
+            process_network: None,
             history: VecDeque::new(),
             interval: 3000,
             paused: false,
@@ -145,6 +149,20 @@ pub struct Snapshot {
     pub error: Option<String>,
 }
 impl Hub {
+    #[cfg(target_os = "macos")]
+    pub fn set_process_network(&mut self, enabled: bool) {
+        if !enabled || self.paused {
+            self.process_network = None;
+        } else if self
+            .process_network
+            .as_mut()
+            .is_none_or(|monitor| monitor.is_stale())
+        {
+            self.process_network = None;
+            self.process_network = crate::monitoring::ProcessNetwork::start().ok();
+        }
+    }
+
     fn due(&self) -> bool {
         self.frame.is_none()
             || (!self.paused
@@ -157,6 +175,10 @@ impl Hub {
             return;
         }
         self.paused = paused;
+        #[cfg(target_os = "macos")]
+        if paused {
+            self.set_process_network(false);
+        }
         append(&mut self.history, Sample::gap(now_ms(), self.interval));
         // Preserve the CPU minimum refresh window when resuming immediately.
         if !paused
@@ -222,6 +244,10 @@ impl Hub {
             }
         } else {
             self.gpu_process_monitor.reset();
+        }
+        #[cfg(target_os = "macos")]
+        if let Some(monitor) = &self.process_network {
+            monitor.apply(&mut processes);
         }
         let gpus = state.gpu.lock().map_err(|e| e.to_string())?.collect();
         self.sequence += 1;

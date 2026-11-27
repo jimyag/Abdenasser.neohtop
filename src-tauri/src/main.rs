@@ -72,6 +72,12 @@ fn main() {
         .expect("error while building tauri application")
         .run(|app, event| {
             #[cfg(target_os = "macos")]
+            if matches!(event, tauri::RunEvent::Exit) {
+                if let Ok(mut hub) = app.state::<AppState>().hub.lock() {
+                    hub.set_process_network(false);
+                }
+            }
+            #[cfg(target_os = "macos")]
             if let tauri::RunEvent::Reopen {
                 has_visible_windows,
                 ..

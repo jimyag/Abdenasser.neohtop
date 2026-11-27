@@ -20,6 +20,8 @@
     "memory_usage",
     "virtual_memory",
     "disk_usage",
+    "network_receive_rate",
+    "network_send_rate",
     "run_time",
   ];
 </script>
