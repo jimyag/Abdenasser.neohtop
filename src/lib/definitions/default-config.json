@@ -17,8 +17,7 @@
       "start_time": false,
       "run_time": true,
       "gpu_usage": false,
-      "network_receive_rate": false,
-      "network_send_rate": false
+      "network_io": false
     }
   },
   "behavior": {

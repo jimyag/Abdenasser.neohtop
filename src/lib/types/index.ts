@@ -5,8 +5,7 @@ export interface Process {
   name: string;
   cpu_usage: number;
   gpu_usage: number | null;
-  network_receive_rate: number | null;
-  network_send_rate: number | null;
+  network_io: [number, number] | null; // [download_bytes_per_second, upload_bytes_per_second]
   memory_usage: number;
   status: string;
   user: string;

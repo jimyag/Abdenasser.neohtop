@@ -56,9 +56,8 @@ pub struct ProcessStaticInfo {
 pub struct ProcessInfo {
     /// Driver-reported DRM engine activity; unknown and unsupported stay None.
     pub gpu_usage: Option<f32>,
-    /// Bytes per second, absent when no usable per-process sample is available.
-    pub network_receive_rate: Option<u64>,
-    pub network_send_rate: Option<u64>,
+    /// Download and upload bytes per second, absent without a usable sample.
+    pub network_io: Option<(u64, u64)>,
     /// Process ID
     pub pid: u32,
     /// Parent process ID

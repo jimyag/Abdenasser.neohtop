@@ -14,8 +14,7 @@
     "memory_usage",
     "virtual_memory",
     "disk_usage",
-    "network_receive_rate",
-    "network_send_rate",
+    "network_io",
     "run_time",
   ];
 </script>
@@ -39,7 +38,9 @@
             ? "Sum of resident memory for each family; shared pages can be counted more than once."
             : treeView && column.id === "cpu_usage"
               ? "Combined family CPU; may exceed 100% across cores."
-              : `Sort by ${column.label}`}
+              : column.id === "network_io"
+                ? "Sort by total download and upload rate"
+                : `Sort by ${column.label}`}
           ><span
             >{treeView && column.id === "cpu_usage"
               ? "Family CPU"

@@ -16,14 +16,11 @@ export const settingsStatus = writable({
 const status = (
   patch: Partial<{ ready: boolean; saving: boolean; error: string }>,
 ) => settingsStatus.update((value) => ({ ...value, ...patch }));
-function legacyConfig(): AppConfig {
+function storedConfig() {
   try {
-    return mergePreferences(
-      DEFAULT_CONFIG,
-      JSON.parse(localStorage.getItem("neohtop_config") || "{}"),
-    );
+    return JSON.parse(localStorage.getItem("neohtop_config") || "{}") ?? {};
   } catch {
-    return DEFAULT_CONFIG;
+    return {};
   }
 }
 function createSettingsStore() {
@@ -74,10 +71,10 @@ function createSettingsStore() {
               );
               listening = true;
             }
-            const legacy = migrate ? legacyConfig() : null;
+            const legacy = migrate ? storedConfig() : null;
             accept(await invoke<Snapshot>("read_preferences", { legacy }));
           } else {
-            base = legacyConfig();
+            base = mergePreferences(DEFAULT_CONFIG, storedConfig());
             render();
             status({ ready: true });
           }

@@ -120,8 +120,7 @@ impl ProcessMonitor {
 
                 ProcessInfo {
                     gpu_usage: None,
-                    network_receive_rate: None,
-                    network_send_rate: None,
+                    network_io: None,
                     ports: vec![],
                     pid: data.pid,
                     ppid: data.ppid.unwrap_or(0),

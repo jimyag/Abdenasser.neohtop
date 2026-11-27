@@ -25,7 +25,7 @@ Use each card’s arrow to open a detailed sheet. CPU, memory, GPU and network h
 
 GPU support is driver dependent: macOS IORegistry statistics; Linux AMD sysfs and NVIDIA NVML; Windows NVIDIA NVML with DXGI inventory for other adapters. Missing counters never imply idle hardware. The optional **GPU %** process column and filter use Linux DRM engine accounting. They need two samples and may exceed 100% across engines; unsupported or unreadable clients remain unavailable.
 
-On macOS, select **Download** or **Upload** in **View** to see bytes per second for each process. Select either column heading to sort. The first reading takes a few seconds, and processes without a reading show a dash. Hiding both columns or pausing the monitor stops per-process network collection.
+On macOS, select **Network I/O (D/U)** in **View** to see each process's download and upload rates in bytes per second. Select the column heading to sort by their sum. The first reading takes a few seconds, and processes without a reading show a dash. Hiding the column or pausing the monitor stops per-process network collection.
 
 ## Menu-bar companion
 

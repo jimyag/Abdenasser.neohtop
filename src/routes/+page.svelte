@@ -32,10 +32,7 @@
     KillProcessModal,
   } from "$lib/components/index";
   import { themeStore, settingsStore, processStore } from "$lib/stores/index";
-  import {
-    column_definitions,
-    processNetworkColumns,
-  } from "$lib/definitions/columns";
+  import { column_definitions } from "$lib/definitions/columns";
   import type { Process } from "$lib/types";
   import {
     buildProcessTree,
@@ -102,10 +99,7 @@
   };
 
   $: columns = column_definitions
-    .filter(
-      ({ id }) =>
-        isMac || processNetworkColumns.every((column) => column !== id),
-    )
+    .filter(({ id }) => isMac || id !== "network_io")
     .map((col) => ({
       ...col,
       visible:
@@ -122,9 +116,7 @@
   $: processStore.setNetworkDetails(
     isMac &&
       !auxiliary &&
-      processNetworkColumns.some(
-        (id) => $settingsStore.appearance.columnVisibility[id],
-      ),
+      !!$settingsStore.appearance.columnVisibility.network_io,
   );
   $: processView = $settingsStore.behavior.processView ?? "flat";
   $: searchActive =

@@ -11,8 +11,7 @@ const widths = {
   memory_usage: 110,
   virtual_memory: 105,
   disk_usage: 145,
-  network_receive_rate: 115,
-  network_send_rate: 115,
+  network_io: 185,
   run_time: 130,
   start_time: 180,
 };

@@ -258,12 +258,12 @@ export function sortProcesses(
     const aValue = a[sortConfig.field];
     const bValue = b[sortConfig.field];
 
-    if (
-      sortConfig.field === "network_receive_rate" ||
-      sortConfig.field === "network_send_rate"
-    ) {
-      if (aValue == null) return bValue == null ? 0 : 1;
-      if (bValue == null) return -1;
+    if (sortConfig.field === "network_io") {
+      if (!a.network_io) return b.network_io ? 1 : 0;
+      if (!b.network_io) return -1;
+      const aTotal = a.network_io[0] + a.network_io[1];
+      const bTotal = b.network_io[0] + b.network_io[1];
+      return direction * (aTotal - bTotal);
     }
 
     // Special handling for disk_usage which is an array [read_bytes, written_bytes]

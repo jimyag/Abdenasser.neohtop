@@ -92,6 +92,14 @@ fn load(path: &Path, legacy: Option<&Value>) -> Result<Option<Value>, String> {
     };
     let mut config = defaults();
     merge(&mut config, source);
+    let columns = &source["appearance"]["columnVisibility"];
+    if columns["network_io"].as_bool().is_none()
+        && ["network_receive_rate", "network_send_rate"]
+            .iter()
+            .any(|key| columns[*key].as_bool() == Some(true))
+    {
+        config["appearance"]["columnVisibility"]["network_io"] = Value::Bool(true);
+    }
     if existing.is_none() {
         persist(path, &config)?;
     }
@@ -208,10 +216,21 @@ mod tests {
         fs::create_dir_all(&dir).unwrap();
         let path = dir.join("settings.json");
         assert!(load(&path, None).unwrap().is_none());
-        let config = load(&path, Some(&json!({"behavior":{"refreshRate":5000}})))
-            .unwrap()
-            .unwrap();
+        let legacy = json!({
+            "behavior": {"refreshRate": 5000},
+            "appearance": {"columnVisibility": {"network_send_rate": true}}
+        });
+        let config = load(&path, Some(&legacy)).unwrap().unwrap();
+        assert_eq!(config["appearance"]["columnVisibility"]["network_io"], true);
         assert_eq!(load(&path, Some(&defaults())).unwrap().unwrap(), config);
+        let mut saved = legacy;
+        saved["appearance"]["columnVisibility"]["network_io"] = Value::Bool(false);
+        persist(&path, &saved).unwrap();
+        let config = load(&path, None).unwrap().unwrap();
+        assert_eq!(
+            config["appearance"]["columnVisibility"]["network_io"],
+            false
+        );
         assert!(persist(&dir, &defaults()).is_err());
         assert_eq!(load(&path, None).unwrap().unwrap(), config);
         fs::remove_dir_all(dir).unwrap();

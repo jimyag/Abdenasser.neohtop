@@ -113,7 +113,7 @@ Temperature, power, clock and other counters appear only where exposed. Unsuppor
 
 Optional **GPU %** process columns and filters use **Linux DRM engine accounting**. They need a baseline and can exceed 100% across engines; they are different from the device’s normalized utilization. Collection runs only when the column or filter is enabled. Socket visibility also depends on OS permissions; the app does not request elevation automatically.
 
-On macOS, enable **Download** and **Upload** in **View** to see per-process network rates. The columns read the system's private `NetworkStatistics.framework` directly and show a dash when a process has no reading or the framework is unavailable.
+On macOS, enable **Network I/O (D/U)** in **View** to see each process's download and upload rates side by side. The column reads the system's private `NetworkStatistics.framework` directly and shows a dash when a process has no reading or the framework is unavailable.
 
 </details>
 

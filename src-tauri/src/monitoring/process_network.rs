@@ -348,8 +348,7 @@ impl ProcessNetwork {
                 // sysinfo reports whole seconds. Skip the boundary second to avoid PID reuse.
                 if process.start_time != 0 && process.start_time < sample.start.wall_ms / 1000 {
                     if let Some(rate) = sample.rates.get(&process.pid) {
-                        process.network_receive_rate = Some(rate.received);
-                        process.network_send_rate = Some(rate.sent);
+                        process.network_io = Some((rate.received, rate.sent));
                     }
                 }
             }

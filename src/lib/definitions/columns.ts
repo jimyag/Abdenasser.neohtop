@@ -1,11 +1,6 @@
 import type { Column } from "$lib/types";
 import { formatBytes, formatMemorySize } from "$lib/utils";
 
-export const processNetworkColumns = [
-  "network_receive_rate",
-  "network_send_rate",
-] as const;
-
 export let column_definitions: Column[] = [
   { id: "name", label: "Process Name", visible: true, required: true },
   { id: "pid", label: "PID", visible: true, required: false },
@@ -51,16 +46,13 @@ export let column_definitions: Column[] = [
   },
   { id: "ppid", label: "Parent PID", visible: false },
   {
-    id: "network_receive_rate",
-    label: "Download",
+    id: "network_io",
+    label: "Network I/O (D/U)",
     visible: false,
-    format: (v) => (v == null ? "—" : `${formatBytes(v)}/s`),
-  },
-  {
-    id: "network_send_rate",
-    label: "Upload",
-    visible: false,
-    format: (v) => (v == null ? "—" : `${formatBytes(v)}/s`),
+    format: (rates: [number, number] | null) =>
+      rates == null
+        ? "—"
+        : `${formatBytes(rates[0])}/s / ${formatBytes(rates[1])}/s`,
   },
   { id: "root", label: "Root", visible: false },
   { id: "command", label: "Command", visible: false },
