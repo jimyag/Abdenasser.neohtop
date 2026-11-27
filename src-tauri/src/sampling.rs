@@ -159,7 +159,7 @@ impl Hub {
             .is_none_or(|monitor| monitor.is_stale())
         {
             self.process_network = None;
-            self.process_network = crate::monitoring::ProcessNetwork::start().ok();
+            self.process_network = crate::monitoring::ProcessNetwork::start();
         }
     }
 
@@ -247,7 +247,7 @@ impl Hub {
         }
         #[cfg(target_os = "macos")]
         if let Some(monitor) = &self.process_network {
-            monitor.apply(&mut processes);
+            monitor.apply(&mut processes, Duration::from_millis(self.interval));
         }
         let gpus = state.gpu.lock().map_err(|e| e.to_string())?.collect();
         self.sequence += 1;
